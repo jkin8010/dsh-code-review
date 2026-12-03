@@ -11,13 +11,14 @@
 - 自测不再硬编码本机路径：`host-selftest` 自动生成 `diffdemo` 夹具、`git-ocr` 用仓库自身兜底、`delegate-selftest` 评审目标改为仓库根。
 - 发布流程见 [docs/PUBLISHING.md](PUBLISHING.md)。
 
-## Unreleased
-
-### Windows：ocr 命令发现与执行
+## v0.9.7 — 2026-12-03：Windows 下 ocr 的发现与执行
 
 - `host/config.js`：Windows 下按 `ocr.exe` / `ocr.cmd` / `ocr.bat` 扫描（不再把 npm 附带的无扩展名 POSIX 垫片当成可执行文件），并兜底探测 `%APPDATA%\npm` 与 `%ProgramFiles%\nodejs`；`ocr.command` 若指向无扩展名垫片，自动升级为同目录的 `.exe` / `.cmd`。
-- `host/ocr.js`：`.cmd` / `.bat` 统一经 `cmd.exe /d /s /c` 启动；`execFile` 的同步抛错（`EINVAL`）收敛为失败结果，不再冒出未捕获异常。
+- `host/ocr.js`：`.cmd` / `.bat` 统一经 `cmd.exe /d /s /c` 启动（`windowsVerbatimArguments` 保持 argv 契约）；`execFile` 的同步抛错（`EINVAL`）收敛为失败结果，不再冒出未捕获异常。
 - 测试：新增 `tests/code-review/ocr-spawn.test.mjs`；四个 selftest 改用 `fileURLToPath` 构造 `ROOT`，修复 Windows 上路径拼成 `D:\D:\...` 的问题。
+- CI：`ci.yml` 矩阵加入 `windows-latest`（node 22 / 24），自测步骤收敛为 `npm test`，`.cmd` 垫片用例在 Windows 上真实执行。
+
+## Unreleased
 
 ### scope 统一回 `@jkin8010`
 
