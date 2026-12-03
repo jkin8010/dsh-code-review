@@ -8,26 +8,26 @@ on:
 
 jobs:
   test:
-    name: Self-tests (no ocr / no LLM)
-    runs-on: ubuntu-latest
+    name: Self-tests (${{ matrix.os }} / node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        # windows-latest is load-bearing: the ocr .cmd / .bat shim path in
+        # host/ocr.js only executes there, so a Linux-only matrix never runs it.
+        os: [ubuntu-latest, windows-latest]
         node: [22, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - name: Engine self-test
-        run: node tests/code-review/engine-selftest.mjs
-      - name: Delegate self-test
-        run: node tests/code-review/delegate-selftest.mjs
-      - name: Tool self-test
-        run: node tests/code-review/tool-selftest.mjs
-      - name: Analyze tests
-        run: node tests/code-review/analyze.test.mjs
+      # package.json's test script chains engine / delegate / tool / analyze /
+      # ocr-spawn; running it as one step keeps CI in sync when a test is added.
+      - name: Self-tests
+        run: npm test
       - name: Package smoke test
+        shell: bash
         run: |
           set -euo pipefail
           npm pack --dry-run
