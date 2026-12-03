@@ -497,7 +497,10 @@ export async function probeLlm({ config, env = process.env } = {}) {
     };
   }
 
-  const configPath = join(homedir(), '.opencodereview', 'config.json');
+  // 家目录跟随传入的 env：自测和「换 HOME 跑」的部署靠它隔离 ~/.opencodereview/config.json，
+  // 生产下 env 就是 process.env，行为不变。
+  const home = String(env?.HOME ?? '').trim() || String(env?.USERPROFILE ?? '').trim() || homedir();
+  const configPath = join(home, '.opencodereview', 'config.json');
   let fileError = null;
   try {
     const raw = await readFile(configPath, 'utf8');

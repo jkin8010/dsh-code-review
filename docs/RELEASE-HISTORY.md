@@ -20,6 +20,11 @@
 
 ## Unreleased
 
+### 自测可在配过 ocr 的机器上运行
+
+- `host/ocr.js`：`probeLlm` 的家目录跟随传入的 `env`（`HOME` / `USERPROFILE`，缺省回落 `os.homedir()`），自测与「换 HOME 运行」的部署可以隔离 `~/.opencodereview/config.json`；生产下 `env` 就是 `process.env`，行为不变。
+- 测试：`host-selftest` 不再断言「本机一定没配 LLM」，改为校验 `llm.state` 取值与 `engineMode` 契约；`git-ocr` 的 `probeLlm 无配置时` 用例改用空 HOME 并清空 `ANTHROPIC_*`。此前开发机一旦 `ocr config` 过，`npm run test:full` 必挂，而发布流程第一步就是它。
+
 ### scope 统一回 `@jkin8010`
 
 - npm 包名与 GitHub 仓库统一为 `@jkin8010/dsh-code-review` / `github.com/jkin8010/dsh-code-review`（中途曾试过 `@qise-tech` 前缀，已回退）。
