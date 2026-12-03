@@ -150,7 +150,13 @@ const snap = await snapshot();
 assert.equal(snap.ok, true);
 assert.equal(snap.health.ocr.state, 'ok');
 assert.match(snap.health.ocr.version ?? '', /^v?\d+\./);
-assert.equal(snap.health.llm.state, 'unconfigured');
+// 开发者本机可能已经 `ocr config` 过（~/.opencodereview/config.json），此时 LLM 报
+// configured；自测固定以 engine:'structural' 挂载，离线路径不受影响，所以这里只
+// 校验状态取值合法，而不是要求「本机没配过 LLM」。
+assert.ok(
+  ['configured', 'delegate', 'unconfigured'].includes(snap.health.llm.state),
+  `unexpected llm state: ${snap.health.llm.state}`,
+);
 assert.equal(snap.config.engineMode, 'structural');
 assert.ok(snap.project, 'default project must be present');
 assert.equal(snap.project.path, PLUGIN);

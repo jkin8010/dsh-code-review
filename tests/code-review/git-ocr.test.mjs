@@ -383,7 +383,16 @@ async function main() {
   });
 
   await check('probeLlm 无配置时 configured:false 且不抛', async () => {
-    const result = await probeLlm({ config, env });
+    // 开发者本机可能已经 `ocr config` 过：换一个空 HOME 并清掉 ANTHROPIC_*，才是「无配置」。
+    const bareHome = await mkdtemp(join(tmpdir(), 'ocr-bare-home-'));
+    const bareEnv = {
+      ...env,
+      HOME: bareHome,
+      USERPROFILE: bareHome,
+      ANTHROPIC_AUTH_TOKEN: '',
+      ANTHROPIC_BASE_URL: '',
+    };
+    const result = await probeLlm({ config, env: bareEnv });
     assert.equal(result.configured, false);
     assert.equal(result.source, 'none');
     assert.equal(result.error, null);
